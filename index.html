@@ -95,7 +95,7 @@ body{
 
 /* ---------- CARTA ---------- */
 #letterWrap{
-  min-height:100vh; display:flex; justify-content:center; padding:26px 14px 70px;
+  min-height:100vh; display:flex; justify-content:center; padding:26px 14px 130px;
   visibility:hidden; opacity:0;
 }
 #letterWrap.show{visibility:visible; opacity:1}
@@ -156,6 +156,38 @@ button{
 }
 button.ghost{background:transparent; color:var(--accent); border:2px solid var(--accent); box-shadow:none}
 .end{text-align:center; font-size:1.8rem; display:none; margin-top:4px}
+
+/* ---------- PLAYER ESTILO SPOTIFY ---------- */
+.player{
+  position:fixed; left:50%; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:30;
+  width:min(94vw,520px); background:#181818; color:#fff; border-radius:12px;
+  padding:10px 14px 10px 10px; display:flex; align-items:center; gap:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  font-family:'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif;
+  transform:translate(-50%,160%); transition:transform .8s cubic-bezier(.2,.8,.2,1);
+}
+.player.show{transform:translate(-50%,0)}
+.cover{
+  flex:none; width:52px; height:52px; border-radius:6px; display:grid; place-items:center; font-size:26px;
+  background:linear-gradient(135deg,#ff7aa5,#c81f59); box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.player.playing .cover span{animation:beat2 1.2s infinite}
+@keyframes beat2{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.info{flex:1; min-width:0}
+.song{font-weight:700; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.artist{font-size:.78rem; color:#b3b3b3; margin-top:1px}
+.bar-row{display:flex; align-items:center; gap:8px; margin-top:7px; font-size:.68rem; color:#b3b3b3}
+.bar{flex:1; height:4px; background:#4d4d4d; border-radius:2px; cursor:pointer; position:relative; padding:6px 0; background-clip:content-box}
+.fill{position:absolute; left:0; top:6px; height:4px; width:0; background:#fff; border-radius:2px}
+.bar:hover .fill{background:#1db954}
+.bar:hover .fill::after{content:""; position:absolute; right:-6px; top:-4px; width:12px; height:12px; border-radius:50%; background:#fff}
+.ppbtn{
+  flex:none; width:42px; height:42px; border-radius:50%; border:0; background:#fff; color:#000;
+  display:grid; place-items:center; padding:0; margin:0; box-shadow:none; cursor:pointer; font-size:16px;
+  font-family:inherit; transition:transform .15s, background .15s;
+}
+.ppbtn:hover{transform:scale(1.07); background:#1db954; color:#fff}
+.spot{flex:none; color:#1db954; font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -195,6 +227,23 @@ button.ghost{background:transparent; color:var(--accent); border:2px solid var(-
     </div>
   </article>
 </main>
+
+
+<audio id="song" src="naochore.mp3" loop preload="auto"></audio>
+<div class="player" id="player">
+  <div class="cover"><span>💗</span></div>
+  <div class="info">
+    <div class="song">Não Chore</div>
+    <div class="artist">Tocando pra você, miramor</div>
+    <div class="bar-row">
+      <span id="cur">0:00</span>
+      <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+      <span id="dur">0:00</span>
+    </div>
+  </div>
+  <button class="ppbtn" id="pp" aria-label="Pausar ou tocar">⏸</button>
+  <div class="spot" aria-hidden="true">●</div>
+</div>
 
 <script>
 const paragraphs = [
@@ -243,11 +292,49 @@ function spawnHeart(){
 function burst(n){ for (let i = 0; i < n; i++) setTimeout(spawnHeart, i * 110); }
 setInterval(spawnHeart, 1100);
 
+
+/* música de fundo (estilo Spotify) */
+const song = $('song'), player = $('player'), pp = $('pp');
+const fill = $('fill'), bar = $('bar'), cur = $('cur'), dur = $('dur');
+const fmt = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
+song.volume = 0.7;
+song.addEventListener('loadedmetadata', () => dur.textContent = fmt(song.duration));
+song.addEventListener('timeupdate', () => {
+  cur.textContent = fmt(song.currentTime);
+  if (song.duration) fill.style.width = (song.currentTime / song.duration * 100) + '%';
+});
+song.addEventListener('play',  () => { pp.textContent = '⏸'; player.classList.add('playing'); });
+song.addEventListener('pause', () => { pp.textContent = '▶'; player.classList.remove('playing'); });
+pp.onclick = () => song.paused ? song.play().catch(()=>{}) : song.pause();
+bar.addEventListener('click', e => {
+  const r = bar.getBoundingClientRect();
+  if (song.duration) song.currentTime = (e.clientX - r.left) / r.width * song.duration;
+});
+function startMusic(){
+  player.classList.add('show');
+  if (!song.paused) return;
+  song.play().catch(() => { pp.textContent = '▶'; });
+}
+
+/* toca assim que o site abre; se o navegador bloquear, toca no primeiro toque/tecla/rolagem */
+(function autoStart(){
+  player.classList.add('show');
+  const events = ['pointerdown', 'touchstart', 'click', 'keydown', 'wheel', 'scroll'];
+  const unlock = () => {
+    song.play().then(() => events.forEach(ev => removeEventListener(ev, unlock, true))).catch(() => {});
+  };
+  song.play().catch(() => {
+    pp.textContent = '▶';
+    events.forEach(ev => addEventListener(ev, unlock, {capture: true, passive: true}));
+  });
+})();
+
 /* abertura: rasga -> papel sobe -> carta se abre */
 async function openEnvelope(){
   if (opened) return; opened = true;
   const id = ++run;
   hint.classList.add('off');
+  startMusic();
   env.classList.add('opened', 'tearing');
   burst(6);
   await sleep(750);  if (id !== run) return;
