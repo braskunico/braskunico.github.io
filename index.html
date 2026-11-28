@@ -1,1 +1,317 @@
-null blank
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uma cartinha pra você ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#ffe3ec; --bg2:#ffc2d4; --paper:#fffaf3; --line:#f3c9d6; --margin:#f08aa8;
+  --text:#5a2a3c; --accent:#e0457b; --env:#f7b6c9; --env2:#f29bb5; --shadow:rgba(224,69,123,.3);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg1:#2a1220; --bg2:#431a30; --paper:#fff4ea; --line:#f0c3d1; --margin:#e46d92;
+    --text:#5a2a3c; --accent:#ff6b9d; --env:#c9577f; --env2:#b04570; --shadow:rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html{height:100%}
+body{
+  margin:0; min-height:100%;
+  font-family:'Caveat','Segoe Script','Bradley Hand',cursive;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;
+  color:var(--text); overflow-x:hidden;
+}
+.hearts{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:20}
+.heart{position:absolute; bottom:-40px; animation:float linear forwards; opacity:.0}
+@keyframes float{
+  0%{transform:translateY(0) rotate(0); opacity:0}
+  10%{opacity:.85}
+  100%{transform:translateY(-110vh) rotate(40deg); opacity:0}
+}
+
+/* ---------- ENVELOPE ---------- */
+#stage{
+  position:fixed; inset:0; z-index:10;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:34px;
+  transition:opacity .9s ease;
+}
+#stage.hide{opacity:0; pointer-events:none}
+.env{
+  position:relative; width:min(88vw,360px); aspect-ratio:360/230;
+  cursor:pointer; filter:drop-shadow(0 16px 24px var(--shadow));
+  animation:bob 3s ease-in-out infinite;
+}
+.env.opened{animation:none; cursor:default}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.paper-in{
+  position:absolute; left:5%; right:5%; top:8%; bottom:4%; z-index:1;
+  background:var(--paper); border-radius:6px;
+  display:flex; align-items:flex-start; justify-content:center; padding-top:14px;
+  font-family:'Dancing Script',cursive; color:var(--accent); font-size:1.35rem;
+  transition:transform 1.4s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 -2px 8px rgba(0,0,0,.08);
+}
+.env.rising .paper-in{transform:translateY(-58%)}
+.front{
+  position:absolute; inset:0; z-index:2; border-radius:0 0 10px 10px;
+  background:
+    linear-gradient(to top right, transparent 47.5%, rgba(0,0,0,.13) 49%, transparent 50.5%) left bottom/50% 100% no-repeat,
+    linear-gradient(to top left, transparent 47.5%, rgba(0,0,0,.13) 49%, transparent 50.5%) right bottom/50% 100% no-repeat,
+    linear-gradient(180deg,var(--env),var(--env2));
+}
+.tear{position:absolute; left:0; top:0; width:100%; height:24%; z-index:3; transform-origin:0% 100%}
+.strip{position:absolute; inset:0; background:linear-gradient(180deg,var(--env2),var(--env))}
+.seal{
+  position:absolute; left:50%; bottom:-22px; transform:translateX(-50%);
+  width:46px; height:46px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff7aa5,#c81f59);
+  display:grid; place-items:center; color:#fff; font-size:22px; z-index:4;
+  box-shadow:0 3px 6px rgba(0,0,0,.3);
+  animation:beat 1.3s infinite;
+}
+@keyframes beat{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.14)}}
+.env.tearing .tear{animation:rip 1.1s cubic-bezier(.5,0,.8,.4) forwards}
+.env.tearing .seal{animation:none}
+@keyframes rip{
+  0%{transform:none}
+  12%{transform:rotate(-2deg) translateY(-3px)}
+  24%{transform:rotate(1.5deg) translate(4px,-5px)}
+  36%{transform:rotate(-3deg) translate(8px,-8px)}
+  100%{transform:rotate(-38deg) translate(130%,-180%); opacity:0}
+}
+.hint{
+  font-family:'Dancing Script',cursive; font-size:1.7rem; color:var(--accent);
+  text-align:center; transition:opacity .4s; animation:pulse 1.6s ease-in-out infinite;
+}
+.hint.off{opacity:0; animation:none}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+/* ---------- CARTA ---------- */
+#letterWrap{
+  min-height:100vh; display:flex; justify-content:center; padding:26px 14px 70px;
+  visibility:hidden; opacity:0;
+}
+#letterWrap.show{visibility:visible; opacity:1}
+.sheet{
+  position:relative; width:100%; max-width:560px; height:fit-content;
+  background:var(--paper); border-radius:6px;
+  box-shadow:0 18px 50px var(--shadow);
+  padding:26px 20px 34px 46px;
+  transform-origin:50% 100%;
+}
+.sheet::before{ /* margem vermelha */
+  content:""; position:absolute; top:0; bottom:0; left:34px; width:2px; background:var(--margin); opacity:.55;
+}
+.sheet::after{ /* furinhos de caderno */
+  content:"❤ ❤ ❤"; position:absolute; top:-12px; right:18px; font-size:18px; color:var(--accent); letter-spacing:8px;
+}
+#letterWrap.show .sheet{animation:unfold 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes unfold{
+  0%{transform:translateY(30vh) scale(.55) rotateX(40deg); opacity:0}
+  100%{transform:none; opacity:1}
+}
+.title{
+  font-family:'Dancing Script',cursive; font-size:2rem; color:var(--accent);
+  margin:0 0 2px; text-align:center;
+}
+.date{text-align:center; font-size:1.15rem; opacity:.75; margin-bottom:14px}
+.photos{display:flex; gap:10px; justify-content:center; margin:8px -14px 22px 0; flex-wrap:wrap}
+.photos figure{
+  margin:0; background:#fff; padding:6px 6px 16px; border-radius:4px;
+  box-shadow:0 6px 14px rgba(0,0,0,.18); width:30%; min-width:92px; max-width:150px; position:relative;
+}
+.photos figure::before{ /* fitinha */
+  content:""; position:absolute; top:-8px; left:50%; width:44px; height:16px; transform:translateX(-50%) rotate(-3deg);
+  background:rgba(240,138,168,.55);
+}
+.photos figure:nth-child(1){transform:rotate(-4deg)}
+.photos figure:nth-child(2){transform:rotate(2deg) translateY(-6px)}
+.photos figure:nth-child(3){transform:rotate(-2deg)}
+.photos img{width:100%; aspect-ratio:3/4; object-fit:cover; display:block; background:var(--line); border-radius:2px}
+.text{
+  font-size:1.55rem; line-height:36px; color:var(--text);
+  background:repeating-linear-gradient(to bottom, transparent 0, transparent 34px, var(--line) 34px, var(--line) 36px);
+  background-attachment:local; min-height:180px;
+}
+.text p{margin:0 0 36px}
+.ink{opacity:0; animation:ink .35s forwards}
+@keyframes ink{from{opacity:0; filter:blur(2px)} to{opacity:1; filter:none}}
+.pen{
+  display:inline-block; font-size:1.2rem; margin-left:2px; vertical-align:middle;
+  animation:wiggle .5s infinite alternate; transform-origin:0 100%;
+}
+@keyframes wiggle{from{transform:rotate(-12deg)}to{transform:rotate(10deg)}}
+.actions{text-align:center; margin-top:6px}
+button{
+  font-family:'Dancing Script',cursive; font-size:1.25rem;
+  background:var(--accent); color:#fff; border:0; border-radius:999px;
+  padding:8px 22px; cursor:pointer; box-shadow:0 6px 14px var(--shadow); margin:4px;
+}
+button.ghost{background:transparent; color:var(--accent); border:2px solid var(--accent); box-shadow:none}
+.end{text-align:center; font-size:1.8rem; display:none; margin-top:4px}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<!-- Cena 1: envelope -->
+<section id="stage">
+  <div class="env" id="env" role="button" tabindex="0" aria-label="Abrir a carta">
+    <div class="paper-in">Para você, miramor 💌</div>
+    <div class="front" id="front"></div>
+    <div class="tear" id="tear">
+      <div class="strip" id="strip"></div>
+      <div class="seal">❤</div>
+    </div>
+  </div>
+  <div class="hint" id="hint">Toque para rasgar e abrir 💌</div>
+</section>
+
+<!-- Cena 2: carta -->
+<main id="letterWrap">
+  <article class="sheet">
+    <h1 class="title">Pra você, miramor 💌</h1>
+    <div class="date">28 • um dia nosso ❤️</div>
+
+    <div class="photos">
+      <figure><img src="imagem.png" alt="Nós 1" onerror="this.style.visibility='hidden'"></figure>
+      <figure><img src="imagem02.png" alt="Nós 2" onerror="this.style.visibility='hidden'"></figure>
+      <figure><img src="imagem03.png" alt="Nós 3" onerror="this.style.visibility='hidden'"></figure>
+    </div>
+
+    <div class="text" id="text"></div>
+    <div class="end" id="end">❤️ 🤭 ❤️ 🙈 ❤️</div>
+
+    <div class="actions">
+      <button class="ghost" id="skip">Pular ⏩</button>
+      <button id="replay" style="display:none">Rever a abertura 💕</button>
+    </div>
+  </article>
+</main>
+
+<script>
+const paragraphs = [
+"Oiiiiieee, miramor! 🤭❤️",
+"Hoje, por mais que não estejamos namorando, continua sendo o nosso dia, uma data marcada na nossa história de amor, na nossa Love Story, e em tudo aquilo que nos une.",
+"Queria dizer que sou muito grato a Deus por ter conhecido você e por tudo o que vivemos até aqui. Você é alguém muito importante para mim. Tenho um apreço enorme por você, um carinho imenso e queria que soubesse o quanto amo a sua vida. Amo amar você!",
+"Também queria dizer que fico muito feliz por, mesmo com o passar dos dias, ainda estarmos aqui, juntinhos, conversando e compartilhando momentos únicos. Meu desejo é construir uma linda família com você um dia, se essa for a vontade de Deus.",
+"Quero que saiba que você é especial para mim todos os dias, e não somente nesta data em que nos conhecemos. Por isso, decidi fazer esta pequena cartinha de amor, só para não deixar esse dia passar em branco.",
+"Sou grato pelo seu carinho, pelo seu esforço e pelas suas escolhas de mudança. Ver isso me deixa feliz demais! Espero que, quem sabe, possamos construir uma vida juntos, cheia de união, carinho, amor, fidelidade e verdade.",
+"Você é a coisinha mais linda deste mundo para mim! Não tenho como descrever todo o carinho e amor que sinto por você, mas quero que nunca se esqueça disso: eu amo você mil milhões! Sksksks.",
+"Te amo, minha robzinha! 🤭❤️🙈"
+];
+
+/* borda rasgada (zigue-zague) do envelope */
+(function(){
+  const N = 16, H1 = 0.17, H2 = 0.24;
+  const pts = [];
+  for (let i = 0; i <= N; i++) pts.push([i / N * 100, (i % 2 ? H2 : H1) + (Math.sin(i * 7) * 0.012)]);
+  const front = pts.map(p => p[0] + '% ' + (p[1] * 100) + '%').join(',') + ',100% 100%,0% 100%';
+  document.getElementById('front').style.clipPath = 'polygon(' + front + ')';
+  const strip = '0% 0%,100% 0%,' + pts.slice().reverse().map(p => p[0] + '% ' + (p[1] / H2 * 100) + '%').join(',');
+  document.getElementById('strip').style.clipPath = 'polygon(' + strip + ')';
+})();
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), env = $('env'), hint = $('hint');
+const wrap = $('letterWrap'), textEl = $('text'), endEl = $('end');
+const skipBtn = $('skip'), replayBtn = $('replay');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let run = 0, skipped = false, opened = false;
+
+/* corações */
+const heartsEl = $('hearts');
+const emojis = ['❤️','💗','💖','💕','💘'];
+function spawnHeart(){
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.fontSize = (14 + Math.random() * 22) + 'px';
+  const d = 6 + Math.random() * 6;
+  h.style.animationDuration = d + 's';
+  heartsEl.appendChild(h);
+  setTimeout(() => h.remove(), d * 1000);
+}
+function burst(n){ for (let i = 0; i < n; i++) setTimeout(spawnHeart, i * 110); }
+setInterval(spawnHeart, 1100);
+
+/* abertura: rasga -> papel sobe -> carta se abre */
+async function openEnvelope(){
+  if (opened) return; opened = true;
+  const id = ++run;
+  hint.classList.add('off');
+  env.classList.add('opened', 'tearing');
+  burst(6);
+  await sleep(750);  if (id !== run) return;
+  env.classList.add('rising');
+  await sleep(1700); if (id !== run) return;
+  stage.classList.add('hide');
+  wrap.classList.add('show');
+  window.scrollTo(0, 0);
+  burst(10);
+  await sleep(1100); if (id !== run) return;
+  write(id);
+}
+env.addEventListener('click', openEnvelope);
+env.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openEnvelope(); });
+
+/* escrita da carta, letra por letra */
+function keepInView(el){
+  const r = el.getBoundingClientRect();
+  if (r.bottom > innerHeight - 90) window.scrollBy({top: r.bottom - innerHeight + 140});
+}
+async function write(id){
+  skipped = false;
+  textEl.innerHTML = ''; endEl.style.display = 'none';
+  replayBtn.style.display = 'none'; skipBtn.style.display = '';
+  const pen = document.createElement('span'); pen.className = 'pen'; pen.textContent = '✒️';
+  for (const par of paragraphs){
+    if (id !== run) return;
+    const p = document.createElement('p');
+    textEl.appendChild(p);
+    let n = 0;
+    for (const ch of Array.from(par)){
+      if (id !== run) return;
+      const s = document.createElement('span');
+      s.className = 'ink'; s.textContent = ch;
+      if (skipped) s.style.animation = 'none', s.style.opacity = 1;
+      p.appendChild(s);
+      if (!skipped){
+        p.appendChild(pen);
+        if (++n % 6 === 0) keepInView(pen);
+        await sleep(/[.!?]/.test(ch) ? 280 : /,/.test(ch) ? 150 : 38);
+      }
+    }
+    if (!skipped) await sleep(550);
+    burst(2);
+  }
+  pen.remove();
+  endEl.style.display = 'block';
+  skipBtn.style.display = 'none';
+  replayBtn.style.display = '';
+  burst(16);
+}
+skipBtn.onclick = () => { skipped = true; };
+
+/* rever a abertura */
+replayBtn.onclick = () => {
+  run++; opened = false;
+  wrap.classList.remove('show');
+  textEl.innerHTML = '';
+  env.className = 'env';
+  void env.offsetWidth;
+  hint.classList.remove('off');
+  stage.classList.remove('hide');
+  window.scrollTo(0, 0);
+};
+</script>
+</body>
+</html>
